@@ -9,10 +9,10 @@
 
 [Argument]
 blockUpload=switch, true, false, tag=隐藏上传入口, desc=隐藏导航栏中的「上传」入口
-blockShorts=switch, false, true, tag=隐藏 Shorts 入口, desc=隐藏导航栏中的「Shorts」入口（上游默认关）
+blockShorts=switch, false, true, tag=隐藏 Shorts 入口, desc=隐藏导航栏中的「Shorts」入口
 autoHd=switch, true, false, tag=自动最高画质, desc=优先最高可用画质，阻止自动降低；Premium 码率需账号授权
 blockGames=switch, true, false, tag=隐藏小游戏推荐, desc=隐藏 YouTube Playables 小游戏推荐
-blockVerticalLive=switch, false, true, tag=隐藏竖屏直播推荐, desc=隐藏各界面中的竖屏直播推荐（上游默认关）
+blockVerticalLive=switch, false, true, tag=隐藏竖屏直播推荐, desc=隐藏各界面中的竖屏直播推荐
 jumpAhead=switch, true, false, tag=启用 Jump Ahead, desc=启用原生 Jump Ahead 跳转按钮并去除推广提示
 blockStore=switch, true, false, tag=隐藏商店和购物板块, desc=隐藏视频下方和频道主页中的创作者商店、购物板块
 blockAi=switch, true, false, tag=隐藏 AI 入口, desc=隐藏 Ask、AI 摘要等相关控件
