@@ -1,0 +1,41 @@
+#!name=YouTube Enhance (gholts)
+#!desc=去广告、后台播放、画中画、最高 4 倍速、自动最高画质。gholts/surge youtube-enhance 的 Loon 移植，核心脚本直引上游（基于 Maasea，Apache-2.0）。需要启用 MitM over HTTP/2 和 QUIC 回退保护。无字幕翻译、无原生下载。
+#!author=Bf0rest（移植）；gholts[https://github.com/gholts/surge]（基于 Maasea）
+#!tag=去广告
+#!system=iOS, iPadOS, macOS
+#!loon_version=3.5.1(983)
+#!homepage=https://github.com/Bf0rest/Loon
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/YouTube.png
+
+[Argument]
+blockUpload=switch, true, false, tag=隐藏上传入口, desc=隐藏导航栏中的「上传」入口
+blockShorts=switch, false, true, tag=隐藏 Shorts 入口, desc=隐藏导航栏中的「Shorts」入口（上游默认关）
+autoHd=switch, true, false, tag=自动最高画质, desc=优先最高可用画质，阻止自动降低；Premium 码率需账号授权
+blockGames=switch, true, false, tag=隐藏小游戏推荐, desc=隐藏 YouTube Playables 小游戏推荐
+blockVerticalLive=switch, false, true, tag=隐藏竖屏直播推荐, desc=隐藏各界面中的竖屏直播推荐（上游默认关）
+jumpAhead=switch, true, false, tag=启用 Jump Ahead, desc=启用原生 Jump Ahead 跳转按钮并去除推广提示
+blockStore=switch, true, false, tag=隐藏商店和购物板块, desc=隐藏视频下方和频道主页中的创作者商店、购物板块
+blockAi=switch, true, false, tag=隐藏 AI 入口, desc=隐藏 Ask、AI 摘要等相关控件
+onTheGo=switch, true, false, tag=On-the-go 控件, desc=界面组件可用时启用 On-the-go 控件
+
+[Script]
+request if ${url} ~= /^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player\/ad_break(?:\?.*)?$/ then script("https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js") with tag="youtube.enhance.ad-break"
+
+response if ${url} ~= /^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:navigation\/resolve_url|browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(?:\?.*)?$/ then script("https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/response.js", "blockUpload=${blockUpload}&blockShorts=${blockShorts}&blockGames=${blockGames}&blockVerticalLive=${blockVerticalLive}&jumpAhead=${jumpAhead}&autoHd=${autoHd}&blockStore=${blockStore}&blockAi=${blockAi}&onTheGo=${onTheGo}") with tag="youtube.enhance.response", requires_body=true, binary_body_mode=true
+
+response if ${url} ~= /^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:config|log_event)(?:\?.*)?$/ then script("https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/key.js") with tag="youtube.enhance.key", requires_body=true, binary_body_mode=true
+
+response if ${url} ~= /^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?!(?!.*[?&](?:rn|ack)=)(?=.*[?&]owc=(?:1|yes)(?:&|$))(?=.*[?&]pai=0(?:&|$)).*[?&]pvi=0(?:&|$))(?:\?.*)?$/ then script("https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/ump.js", "blockGames=${blockGames}&blockVerticalLive=${blockVerticalLive}&jumpAhead=${jumpAhead}&autoHd=${autoHd}&blockStore=${blockStore}&blockAi=${blockAi}&onTheGo=${onTheGo}") with tag="youtube.enhance.ump", requires_body=true, binary_body_mode=true
+
+request if ${url} ~= /^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?!(?!.*[?&](?:rn|ack)=)(?=.*[?&]owc=(?:1|yes)(?:&|$))(?=.*[?&]pai=0(?:&|$)).*[?&]pvi=0(?:&|$))(?:\?.*)?$/ then script("https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js", "autoHd=${autoHd}") with tag="youtube.enhance.init", requires_body=true, binary_body_mode=true
+
+request if ${url} ~= /^https?:\/\/[\w-]+\.googlevideo\.com\/videoplayback(?:\?.*)?$/ then script("https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js", "autoHd=${autoHd}") with tag="youtube.enhance.auto-hd", requires_body=true, binary_body_mode=true, enable=${autoHd}
+
+request if ${url} ~= /^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event(?:\?.*)?$/ then script("https://raw.githubusercontent.com/gholts/surge/main/scripts/youtube/request.js") with tag="youtube.enhance.log-event"
+
+[Rewrite]
+request if ${url} ~= /^https:\/\/www\.youtube\.com\/(pagead|pcs)\// then reject(404)
+request if ${url} ~= /^https:\/\/s\.youtube\.com\/api\/stats\/ads/ then reject(200)
+
+[MitM]
+hostname=*.googlevideo.com, youtubei.googleapis.com, www.youtube.com, s.youtube.com
