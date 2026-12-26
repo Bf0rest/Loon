@@ -1,0 +1,10 @@
+#!name=IPPure Map 桥接
+#!desc=配合 Scripting「IPPure Map」按策略组探测出口 IP 与节点（免 Key、免 MITM，仅请求 IPPure / Cloudflare Trace / RIPE）。
+#!author=IPPure-Map
+#!system=iOS,macOS
+#!loon_version=3.5.1(983)
+#!date=2026-12-26
+#!tag=小组件, IPPure
+
+[Script]
+request if ${url} ~= /^http:\/\/(1\.1\.1\.1|8\.8\.8\.8)\/ippure-map\/(probe|groups|asn)(\?|$)/i then script("https://raw.githubusercontent.com/Bf0rest/Loon/main/lpx/IPPure-Map/ippure-bridge.js") with tag="IPPure Map 桥接", img_url="globe.asia.australia.fill.system", timeout=20
